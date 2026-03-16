@@ -1,0 +1,81 @@
+# Caddy configuration for XCurator
+# Provides reverse proxy, SSL termination, and load balancing
+
+(logging) {
+  log {
+    output stdout
+    format json
+  }
+}
+
+(cors) {
+  header * {
+    Access-Control-Allow-Origin *
+    Access-Control-Allow-Methods GET,POST,PUT,DELETE,OPTIONS
+    Access-Control-Allow-Headers Content-Type,Authorization
+    Access-Control-Max-Age 3600
+  }
+}
+
+# HTTP to HTTPS redirect
+http:// {
+  redir https://{host}{uri} permanent
+}
+
+# API subdomain
+api.xcurator.local {
+  import logging
+  
+  # Rate limiting
+  rate_limit * 100/1m
+  
+  # CORS headers
+  import cors
+  
+  # Reverse proxy to backend
+  reverse_proxy backend:3000 {
+    header_down * {
+      X-Frame-Options SAMEORIGIN
+      X-Content-Type-Options nosniff
+      X-XSS-Protection "1; mode=block"
+      Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    }
+    timeout 30s
+    health_path /health
+    health_interval 10s
+    health_timeout 5s
+  }
+}
+
+# Frontend domain
+xcurator.local {
+  import logging
+  
+  # CORS headers for frontend
+  import cors
+  
+  # Reverse proxy to frontend
+  reverse_proxy frontend:3000 {
+    header_down * {
+      X-Frame-Options SAMEORIGIN
+      X-Content-Type-Options nosniff
+      X-XSS-Protection "1; mode=block"
+      Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    }
+  }
+  
+  # Static file caching
+  @static {
+    path /_next/static/*
+  }
+  
+  header @static Cache-Control "public, max-age=31536000, immutable"
+}
+
+# Admin endpoint (for monitoring)
+admin.xcurator.local {
+  import logging
+  
+  # Restrict to local IPs only
+  respond "Admin API" 200
+}

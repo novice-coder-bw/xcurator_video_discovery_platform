@@ -1,0 +1,9 @@
+# Proxy list for scraper
+# Add one proxy URL per line
+# Format: http://user:pass@proxy:port or http://proxy:port
+#
+# Example:
+# http://proxy1.com:8080
+# http://proxy2.com:3128
+# https://proxy3.com:443
+# socks5://proxy4.com:1080

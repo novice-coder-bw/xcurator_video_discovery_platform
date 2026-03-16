@@ -31,7 +31,10 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- **Code Quality**: Confirm TypeScript usage, ESLint configuration, documentation standards.
+- **Testing Standards**: Confirm Jest setup, 80% coverage target, test types (unit, integration, e2e).
+- **User Experience Consistency**: Confirm Shadcn UI components, responsive design, accessibility compliance.
+- **Performance Requirements**: Confirm API <200ms p95, frontend <3s load, optimization strategies.
 
 ## Project Structure
 
